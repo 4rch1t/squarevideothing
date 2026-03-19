@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>squarevideothing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg: #000;
+    --card: #0a0a0a;
+    --border: #1a1a1a;
+    --border-hover: #333;
+    --text-primary: #ededed;
+    --text-secondary: #888;
+    --text-tertiary: #555;
+    --accent: #fff;
+    --accent-dim: rgba(255,255,255,0.08);
+    --radius: 0px;
+    --radius-lg: 0px;
+}
+
+body {
+    background: var(--bg);
+    background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 48px 24px;
+}
+
+/* ---- Nav / Header ---- */
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 40px;
+}
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+}
+.header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+/* ---- Container ---- */
+.container {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ---- Upload ---- */
+.upload-area {
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius-lg);
+    padding: 56px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+}
+.upload-area::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 60%);
+    pointer-events: none;
+}
+.upload-area:hover {
+    border-color: var(--text-tertiary);
+    background: #0f0f0f;
+}
+.upload-area.drag-over {
+    border-color: var(--text-secondary);
+    background: #111;
+}
+.upload-area input { display: none; }
+.upload-area .icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius);
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+.upload-area .title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    pointer-events: none;
+}
+.upload-area .sub {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
+
+/* ---- Card ---- */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+}
+.card-header {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+}
+
+/* ---- Settings ---- */
+.settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+.field input[type="number"],
+.field input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+}
+.field input:focus {
+    border-color: var(--border-hover);
+}
+.field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.field-row input[type="range"] {
+    flex: 1;
+    accent-color: #fff;
+    height: 2px;
+}
+.field-row input[type="checkbox"] {
+    accent-color: #fff;
+    width: 14px; height: 14px;
+    cursor: pointer;
+}
+.field-row .range-val {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    min-width: 24px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Buttons ---- */
+.actions {
+    display: flex;
+    gap: 8px;
+}
+button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 20px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-primary);
+}
+button:hover {
+    background: #171717;
+    border-color: var(--border-hover);
+}
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+button.primary {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+    font-weight: 600;
+}
+button.primary:hover {
+    background: #e5e5e5;
+    border-color: #e5e5e5;
+}
+button.danger {
+    color: #ff6369;
+    border-color: rgba(255,99,105,0.25);
+    background: rgba(255,99,105,0.06);
+}
+button.danger:hover {
+    background: rgba(255,99,105,0.12);
+    border-color: rgba(255,99,105,0.4);
+}
+
+/* ---- Progress ---- */
+.progress-area { width: 100%; }
+.progress-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    transition: width 0.15s;
+}
+.status {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    margin-top: 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- Canvas ---- */
+.canvas-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #000;
+    line-height: 0;
+}
+canvas {
+    width: 100%;
+    display: block;
+    background: #000;
+}
+video { display: none; }
+.hidden { display: none !important; }
+
+/* ---- Separator ---- */
+.divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+}
+
+/* ---- Footer ---- */
+.footer {
+    margin-top: 48px;
+    padding: 24px 0;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.3px;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>squarevideothing</h1>
+    <p>Upload a video, detect and track feature points, download the result.</p>
+</div>
+
+<div class="container">
+    <div class="upload-area" id="uploadArea">
+        <div class="icon">&#8593;</div>
+        <div class="title">Drop your video here or click to browse</div>
+        <div class="sub">MP4, WebM, MOV &mdash; any resolution</div>
+        <input type="file" id="fileInput" accept="video/*">
+    </div>
+
+    <div class="card hidden" id="settings">
+        <div class="card-header">Settings</div>
+        <div class="settings-grid">
+            <div class="field">
+                <span class="field-label">Max Points</span>
+                <input type="number" id="optMaxPoints" value="14" min="3" max="60">
+            </div>
+            <div class="field">
+                <span class="field-label">Interval (s)</span>
+                <input type="number" id="optInterval" value="0.1429" step="0.01" min="0.04" max="3">
+            </div>
+            <div class="field">
+                <span class="field-label">Sensitivity</span>
+                <div class="field-row">
+                    <input type="range" id="optSensitivity" min="5" max="95" value="50">
+                    <span class="range-val" id="sensVal">50</span>
+                </div>
+            </div>
+            <div class="field">
+                <span class="field-label">Box Size</span>
+                <input type="number" id="optBoxSize" value="0" min="0" max="80" placeholder="0 = auto">
+            </div>
+            <div class="field">
+                <span class="field-label">Output FPS</span>
+                <input type="number" id="optFps" value="30" min="1" max="120">
+            </div>
+            <div class="field">
+                <span class="field-label">Connect Lines</span>
+                <div class="field-row" style="height:34px;">
+                    <input type="checkbox" id="optLines" checked>
+                    <span class="field-label" style="margin:0;">Show tracking lines</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions hidden" id="controls">
+        <button class="primary" id="processBtn">Process Video</button>
+        <button id="cancelBtn" class="danger hidden">Cancel</button>
+        <button id="downloadWebmBtn" disabled>Download WebM</button>
+        <button id="downloadMp4Btn" disabled>Download MP4</button>
+    </div>
+
+    <div class="card hidden" id="progressArea" style="padding:16px 24px;">
+        <div class="progress-area">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="status" id="statusText">Ready</div>
+        </div>
+    </div>
+
+    <div class="canvas-wrap">
+        <canvas id="canvas" width="640" height="360"></canvas>
+    </div>
+</div>
+
+<footer class="footer">built by archit on a random friday</footer>
+
+<video id="video" muted playsinline></video>
+
+<script>
+// ========== DOM ==========
+const $ = id => document.getElementById(id);
+const uploadArea = $('uploadArea'), fileInput = $('fileInput');
+const video = $('video'), canvas = $('canvas'), ctx = canvas.getContext('2d');
+const processBtn = $('processBtn'), cancelBtn = $('cancelBtn');
+const downloadWebmBtn = $('downloadWebmBtn'), downloadMp4Btn = $('downloadMp4Btn');
+const progressFill = $('progressFill'), statusText = $('statusText');
+
+let webmBlob = null, mp4Blob = null, cancelled = false;
+
+// ========== Sensitivity display ==========
+$('optSensitivity').addEventListener('input', e => { $('sensVal').textContent = e.target.value; });
+
+// ========== Upload ==========
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+uploadArea.addEventListener('drop', e => {
+    e.preventDefault(); uploadArea.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) loadVideo(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => { if (e.target.files[0]) loadVideo(e.target.files[0]); });
+
+function loadVideo(file) {
+    video.src = URL.createObjectURL(file);
+    video.onloadedmetadata = () => {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        video.currentTime = 0;
+        video.onseeked = () => {
+            ctx.drawImage(video, 0, 0);
+            video.onseeked = null;
+        };
+        $('settings').classList.remove('hidden');
+        $('controls').classList.remove('hidden');
+        $('progressArea').classList.remove('hidden');
+        statusText.textContent = `Loaded: ${video.videoWidth}\u00d7${video.videoHeight}, ${video.duration.toFixed(2)}s`;
+    };
+}
+
+// ========== Grayscale + Downsampled Gradient Cornerness ==========
+function detectFeatures(imageData, w, h, maxPts, sensitivity) {
+    const d = imageData.data;
+    const S = 4, sw = (w / S) | 0, sh = (h / S) | 0;
+    const gray = new Float32Array(sw * sh);
+    for (let y = 0; y < sh; y++) {
+        const yw = y * S * w;
+        for (let x = 0; x < sw; x++) {
+            const i = (yw + x * S) * 4;
+            gray[y * sw + x] = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+        }
+    }
+
+    const resp = new Float32Array(sw * sh);
+    for (let y = 2; y < sh - 2; y++) {
+        for (let x = 2; x < sw - 2; x++) {
+            let sxx = 0, syy = 0, sxy = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const idx = (y+dy) * sw + (x+dx);
+                    const gx = gray[idx + 1] - gray[idx - 1];
+                    const gy = gray[idx + sw] - gray[idx - sw];
+                    sxx += gx * gx; syy += gy * gy; sxy += gx * gy;
+                }
+            }
+            const det = sxx * syy - sxy * sxy;
+            const tr = sxx + syy;
+            resp[y * sw + x] = det / (tr + 0.01);
+        }
+    }
+
+    let maxR = 0;
+    for (let i = 0; i < resp.length; i++) if (resp[i] > maxR) maxR = resp[i];
+    const thresh = maxR * Math.max(0.01, (100 - sensitivity) / 100) * 0.4;
+
+    const nmsR = 3;
+    const cands = [];
+    for (let y = nmsR + 2; y < sh - nmsR - 2; y++) {
+        for (let x = nmsR + 2; x < sw - nmsR - 2; x++) {
+            const v = resp[y * sw + x];
+            if (v < thresh) continue;
+            let isMax = true;
+            outer: for (let dy = -nmsR; dy <= nmsR; dy++)
+                for (let dx = -nmsR; dx <= nmsR; dx++) {
+                    if (!dx && !dy) continue;
+                    if (resp[(y+dy)*sw+(x+dx)] > v) { isMax = false; break outer; }
+                }
+            if (isMax) cands.push({ x: x * S + S/2, y: y * S + S/2, r: v });
+        }
+    }
+    cands.sort((a, b) => b.r - a.r);
+
+    const minD = Math.max(30, Math.min(w, h) / 14);
+    const out = [];
+    for (const c of cands) {
+        if (out.length >= maxPts * 2) break;
+        if (out.every(o => Math.hypot(c.x - o.x, c.y - o.y) >= minD)) out.push(c);
+    }
+    return out;
+}
+
+// ========== Tracker ==========
+let nextId = 0;
+function makePoint(x, y, t) { return { x, y, t, id: nextId++, lost: 0 }; }
+
+function matchAndTrack(tracked, corners, maxDist) {
+    const used = new Set();
+    for (const pt of tracked) {
+        let best = maxDist, bi = -1;
+        for (let i = 0; i < corners.length; i++) {
+            if (used.has(i)) continue;
+            const d = Math.hypot(pt.x - corners[i].x, pt.y - corners[i].y);
+            if (d < best) { best = d; bi = i; }
+        }
+        if (bi >= 0) { pt.x = corners[bi].x; pt.y = corners[bi].y; pt.lost = 0; used.add(bi); }
+        else pt.lost++;
+    }
+    const alive = tracked.filter(p => p.lost < 8);
+    return { alive, used };
+}
+
+// ========== Draw Overlay ==========
+function drawOverlay(points, showLines, boxSize) {
+    const W = canvas.width, H = canvas.height;
+    const bs = boxSize > 0 ? boxSize : Math.max(18, Math.min(W, H) / 32);
+    const half = bs / 2;
+    const fs = Math.max(10, bs * 0.65);
+    ctx.save();
+
+    if (showLines && points.length >= 2) {
+        const cx = W / 2;
+        const left = points.filter(p => p.x < cx);
+        const right = points.filter(p => p.x >= cx);
+        if (left.length && right.length) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.lineWidth = 1.2;
+            const n = Math.min(3, left.length, right.length);
+            for (let i = 0; i < n; i++) {
+                ctx.beginPath();
+                ctx.moveTo(left[i].x, left[i].y);
+                ctx.lineTo(right[i].x, right[i].y);
+                ctx.stroke();
+            }
+        }
+    }
+
+    ctx.lineWidth = 1.4;
+    ctx.font = `bold ${fs}px monospace`;
+    for (const pt of points) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.strokeRect(pt.x - half, pt.y - half, bs, bs);
+
+        const lbl = pt.t.toFixed(4);
+        const tw = ctx.measureText(lbl).width;
+        const lx = pt.x - half, ly = pt.y + half + 2;
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(lx - 1, ly, tw + 6, fs + 4);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillText(lbl, lx + 2, ly + fs);
+    }
+    ctx.restore();
+}
+
+// ========== Process ==========
+processBtn.addEventListener('click', async () => {
+    processBtn.disabled = true;
+    downloadWebmBtn.disabled = true;
+    downloadMp4Btn.disabled = true;
+    cancelBtn.classList.remove('hidden');
+    cancelled = false;
+    webmBlob = null;
+    mp4Blob = null;
+    nextId = 0;
+
+    const maxPts = parseInt($('optMaxPoints').value) || 14;
+    const interval = parseFloat($('optInterval').value) || 0.1429;
+    const sens = parseInt($('optSensitivity').value) || 50;
+    const showLines = $('optLines').checked;
+    const boxSz = parseInt($('optBoxSize').value) || 0;
+    const fps = parseInt($('optFps').value) || 30;
+
+    const W = video.videoWidth, H = video.videoHeight;
+    // Ensure dimensions are even (required by H.264)
+    const encW = W % 2 === 0 ? W : W - 1;
+    const encH = H % 2 === 0 ? H : H - 1;
+    canvas.width = W; canvas.height = H;
+    const dur = video.duration;
+    const totalFrames = Math.ceil(dur * fps);
+
+    // --- WebM recorder (high bitrate) ---
+    const stream = canvas.captureStream();
+    let mimeType = 'video/webm;codecs=vp9';
+    if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm;codecs=vp8';
+    if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 50_000_000 });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const recDone = new Promise(res => { recorder.onstop = () => res(); });
+    recorder.start(100);
+
+    // --- MP4 encoder (WebCodecs + mp4-muxer) ---
+    let mp4Muxer = null, mp4Encoder = null;
+    const hasMp4Support = typeof Mp4Muxer !== 'undefined' && typeof VideoEncoder !== 'undefined';
+    if (hasMp4Support) {
+        try {
+            mp4Muxer = new Mp4Muxer.Muxer({
+                target: new Mp4Muxer.ArrayBufferTarget(),
+                video: { codec: 'avc', width: encW, height: encH },
+                fastStart: 'in-memory'
+            });
+            mp4Encoder = new VideoEncoder({
+                output: (chunk, meta) => mp4Muxer.addVideoChunk(chunk, meta),
+                error: e => console.error('VideoEncoder error:', e)
+            });
+            mp4Encoder.configure({
+                codec: 'avc1.640028',
+                width: encW,
+                height: encH,
+                bitrate: 50_000_000,
+                framerate: fps
+            });
+        } catch (e) {
+            console.warn('MP4 encoding not available:', e);
+            mp4Muxer = null;
+            mp4Encoder = null;
+        }
+    }
+
+    let tracked = [];
+    let lastDetect = -Infinity;
+    const maxDist = Math.max(40, Math.min(W, H) / 9);
+
+    for (let fi = 0; fi < totalFrames; fi++) {
+        if (cancelled) break;
+        const t = fi / fps;
+
+        video.currentTime = Math.min(t, dur);
+        await new Promise(r => { video.onseeked = r; });
+
+        ctx.drawImage(video, 0, 0, W, H);
+        const imgData = ctx.getImageData(0, 0, W, H);
+
+        const corners = detectFeatures(imgData, W, H, maxPts, sens);
+        const { alive, used } = matchAndTrack(tracked, corners, maxDist);
+        tracked = alive;
+
+        if (t - lastDetect >= interval - 0.002) {
+            const minD = Math.max(28, Math.min(W, H) / 14);
+            for (let i = 0; i < corners.length && tracked.length < maxPts; i++) {
+                if (used.has(i)) continue;
+                if (tracked.every(p => Math.hypot(p.x - corners[i].x, p.y - corners[i].y) >= minD)) {
+                    tracked.push(makePoint(corners[i].x, corners[i].y, t));
+                }
+            }
+            lastDetect = t;
+        }
+
+        ctx.drawImage(video, 0, 0, W, H);
+        drawOverlay(tracked, showLines, boxSz);
+
+        // Encode MP4 frame via WebCodecs
+        if (mp4Encoder && mp4Encoder.state === 'configured') {
+            const timestamp = fi * (1_000_000 / fps);
+            const frame = new VideoFrame(canvas, { timestamp });
+            const isKeyframe = fi % (fps * 2) === 0;
+            mp4Encoder.encode(frame, { keyFrame: isKeyframe });
+            frame.close();
+        }
+
+        const pct = ((fi + 1) / totalFrames * 100);
+        progressFill.style.width = pct + '%';
+        statusText.textContent = `Processing: ${Math.round(pct)}%  (${fi+1}/${totalFrames})`;
+
+        await new Promise(r => requestAnimationFrame(r));
+    }
+
+    // Finalize WebM
+    recorder.stop();
+    await recDone;
+
+    // Finalize MP4
+    if (mp4Encoder && mp4Encoder.state === 'configured') {
+        await mp4Encoder.flush();
+        mp4Encoder.close();
+    }
+    if (mp4Muxer) {
+        mp4Muxer.finalize();
+        const buf = mp4Muxer.target.buffer;
+        mp4Blob = new Blob([buf], { type: 'video/mp4' });
+    }
+
+    if (!cancelled) {
+        webmBlob = new Blob(chunks, { type: 'video/webm' });
+        downloadWebmBtn.disabled = false;
+        downloadMp4Btn.disabled = !mp4Blob;
+        const mp4Note = mp4Blob ? '' : ' (MP4 not available — browser lacks WebCodecs support)';
+        statusText.textContent = `Done! Choose your format.${mp4Note}`;
+    } else {
+        statusText.textContent = 'Cancelled.';
+    }
+    processBtn.disabled = false;
+    cancelBtn.classList.add('hidden');
+});
+
+cancelBtn.addEventListener('click', () => { cancelled = true; });
+
+function downloadBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+}
+downloadWebmBtn.addEventListener('click', () => { if (webmBlob) downloadBlob(webmBlob, 'tracked_video.webm'); });
+downloadMp4Btn.addEventListener('click', () => { if (mp4Blob) downloadBlob(mp4Blob, 'tracked_video.mp4'); });
+</script>
+</body>
+</html>
